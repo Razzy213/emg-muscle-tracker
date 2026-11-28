@@ -1,0 +1,290 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1b263b" stroke-width="1"/>
+    </pattern>
+    <pattern id="majorGrid" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="url(#grid)"/>
+      <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#24334f" stroke-width="1.4"/>
+    </pattern>
+    <filter id="shadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="lipoGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a4559"/>
+      <stop offset="100%" stop-color="#202836"/>
+    </linearGradient>
+    <linearGradient id="espGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f252e"/>
+      <stop offset="100%" stop-color="#12161c"/>
+    </linearGradient>
+    <linearGradient id="adGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c62828"/>
+      <stop offset="100%" stop-color="#8e1b1b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Blueprint Background -->
+  <rect width="1200" height="760" fill="#0d1321"/>
+  <rect width="1200" height="760" fill="url(#majorGrid)"/>
+  <rect x="16" y="16" width="1168" height="728" rx="10" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- Header Title Block -->
+  <rect x="34" y="30" width="1132" height="68" rx="8" fill="#131c31" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="56" y="60" fill="#f8fafc" font-size="19" font-weight="700">EMG MUSCLE TRACKER — VERDRAHTUNGS-BLUEPRINT (KOMPAKT-AUFBAU)</text>
+  <text x="56" y="84" fill="#94a3b8" font-size="12.5">Wemos LOLIN32 Lite (ESP32 BLE)  +  AD8232 Frontend  +  1S LiPo 3,7V (500–800 mAh)  +  SS-12D00G3 Schalter</text>
+  <rect x="975" y="46" width="172" height="36" rx="6" fill="#0f291e" stroke="#10b981" stroke-width="1"/>
+  <text x="1061" y="69" fill="#34d399" font-size="13" font-weight="700" text-anchor="middle">REV 2.0 • 3,3V BLE</text>
+
+  <!-- ==================== 1. LiPo BATTERY + SLIDE SWITCH (LEFT) ==================== -->
+  <g transform="translate(55, 145)" filter="url(#shadow)">
+    <!-- Battery Pouch -->
+    <rect x="0" y="0" width="215" height="145" rx="12" fill="url(#lipoGrad)" stroke="#94a3b8" stroke-width="1.6"/>
+    <!-- Protection PCB strip on top -->
+    <rect x="12" y="8" width="191" height="20" rx="4" fill="#166534" stroke="#22c55e" stroke-width="1"/>
+    <text x="107" y="22" fill="#dcfce7" font-size="9.5" font-weight="700" text-anchor="middle">PCM SCHUTZSCHALTUNG (INTEGRIERT)</text>
+    <text x="90" y="62" fill="#f8fafc" font-size="16" font-weight="700" text-anchor="middle">1S LiPo Akku</text>
+    <text x="90" y="83" fill="#cbd5e1" font-size="12" text-anchor="middle">3,7V • 500–800 mAh</text>
+    <text x="90" y="103" fill="#94a3b8" font-size="10.5" text-anchor="middle">503035 / 603040</text>
+    <text x="90" y="124" fill="#38bdf8" font-size="10.5" font-weight="600" text-anchor="middle">Laufzeit: ~6–10 Std.</text>
+    <!-- Output Pads -->
+    <circle cx="215" cy="52" r="5" fill="#ef4444"/>
+    <text x="204" y="56" fill="#fca5a5" font-size="10.5" font-weight="700" text-anchor="end">BAT+</text>
+    <circle cx="215" cy="96" r="5" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="204" y="100" fill="#cbd5e1" font-size="10.5" font-weight="700" text-anchor="end">BAT-</text>
+  </g>
+
+  <!-- Slide Switch SS-12D00G3 -->
+  <g transform="translate(88, 345)" filter="url(#shadow)">
+    <rect x="0" y="0" width="148" height="94" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="74" y="20" fill="#fbbf24" font-size="11.5" font-weight="700" text-anchor="middle">EIN / AUS SCHALTER</text>
+    <text x="74" y="35" fill="#cbd5e1" font-size="10.5" text-anchor="middle">SS-12D00G3 (SPDT)</text>
+    <!-- Switch visual -->
+    <rect x="34" y="43" width="80" height="16" rx="4" fill="#0f172a" stroke="#64748b"/>
+    <rect x="40" y="46" width="28" height="10" rx="2" fill="#f59e0b"/>
+    <!-- 3 Switch pins -->
+    <circle cx="48" cy="76" r="4" fill="#ef4444"/>
+    <circle cx="74" cy="76" r="4" fill="#ef4444"/>
+    <circle cx="100" cy="76" r="4" fill="#475569"/>
+    <text x="48" y="89" fill="#94a3b8" font-size="8.5" text-anchor="middle">Pin 1</text>
+    <text x="74" y="89" fill="#fca5a5" font-size="8.5" text-anchor="middle">COM</text>
+    <text x="100" y="89" fill="#64748b" font-size="8.5" text-anchor="middle">NC</text>
+  </g>
+
+  <!-- ==================== 2. WEMOS LOLIN32 LITE (CENTER) ==================== -->
+  <g transform="translate(365, 130)" filter="url(#shadow)">
+    <!-- Board PCB -->
+    <rect x="0" y="0" width="248" height="445" rx="12" fill="url(#espGrad)" stroke="#64748b" stroke-width="2"/>
+
+    <!-- PCB Antenna at Top -->
+    <rect x="18" y="12" width="212" height="52" rx="6" fill="#0b0f17" stroke="#334155" stroke-width="1"/>
+    <path d="M 38 56 L 38 22 L 62 22 L 62 48 L 86 48 L 86 22 L 110 22 L 110 48 L 134 48 L 134 22 L 158 22 L 158 48 L 182 48 L 182 22 L 206 22 L 206 56"
+          fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="square"/>
+    <text x="124" y="76" fill="#fbbf24" font-size="10" font-weight="600" text-anchor="middle">2,4 GHz BLE ANTENNE (FREIHALTEN!)</text>
+
+    <!-- ESP32 Chip -->
+    <rect x="86" y="138" width="76" height="76" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <text x="124" y="172" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">ESP32</text>
+    <text x="124" y="188" fill="#94a3b8" font-size="9.5" text-anchor="middle">D0WDQ6</text>
+    <text x="124" y="203" fill="#38bdf8" font-size="9" text-anchor="middle">500 Hz DSP</text>
+
+    <!-- CH340 USB Chip -->
+    <rect x="122" y="294" width="44" height="62" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+    <text x="144" y="328" fill="#94a3b8" font-size="9" text-anchor="middle" transform="rotate(-90 144 328)">CH340C</text>
+
+    <!-- Onboard LED GPIO22 -->
+    <circle cx="174" cy="118" r="5" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
+    <text x="163" y="121" fill="#38bdf8" font-size="9" text-anchor="end">LED (22)</text>
+
+    <!-- Board Title (positioned cleanly in center-right open zone below ESP32) -->
+    <text x="136" y="264" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">LOLIN32 LITE</text>
+    <text x="136" y="278" fill="#94a3b8" font-size="9" text-anchor="middle">49 × 25,4 mm</text>
+
+    <!-- Left Pin Row (13 pins: VP..G) -->
+    <!-- y starts at 105, step 23 -->
+    <g font-size="10.5" font-weight="600">
+      <circle cx="16" cy="105" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="109" fill="#94a3b8">VP (36)</text>
+      <circle cx="16" cy="128" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="132" fill="#94a3b8">VN (39)</text>
+      <circle cx="16" cy="151" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="155" fill="#94a3b8">EN</text>
+      <!-- Highlighted active pins -->
+      <circle cx="16" cy="174" r="6" fill="#eab308" stroke="#fef08a" stroke-width="1.8"/><text x="28" y="178" fill="#fef08a">34 (ADC1)</text>
+      <circle cx="16" cy="197" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="201" fill="#94a3b8">35</text>
+      <circle cx="16" cy="220" r="6" fill="#06b6d4" stroke="#a5f3fc" stroke-width="1.8"/><text x="28" y="224" fill="#a5f3fc">32 (LO+)</text>
+      <circle cx="16" cy="243" r="6" fill="#a855f7" stroke="#e9d5ff" stroke-width="1.8"/><text x="28" y="247" fill="#e9d5ff">33 (LO-)</text>
+      <circle cx="16" cy="266" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="270" fill="#64748b">25</text>
+      <circle cx="16" cy="289" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="293" fill="#64748b">26</text>
+      <circle cx="16" cy="312" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="316" fill="#64748b">27</text>
+      <circle cx="16" cy="335" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="339" fill="#64748b">14</text>
+      <circle cx="16" cy="358" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="28" y="362" fill="#64748b">12</text>
+      <circle cx="16" cy="381" r="6" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/><text x="28" y="385" fill="#f8fafc">G (GND)</text>
+    </g>
+
+    <!-- Right Pin Row (13 pins: 3V..13) -->
+    <g font-size="10.5" font-weight="600" text-anchor="end">
+      <circle cx="232" cy="105" r="6" fill="#ef4444" stroke="#fecaca" stroke-width="1.8"/><text x="220" y="109" fill="#fecaca">3V (3,3V)</text>
+      <circle cx="232" cy="128" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="132" fill="#94a3b8">22</text>
+      <circle cx="232" cy="151" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="155" fill="#64748b">19</text>
+      <circle cx="232" cy="174" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="178" fill="#64748b">23</text>
+      <circle cx="232" cy="197" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="201" fill="#64748b">18</text>
+      <circle cx="232" cy="220" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="224" fill="#64748b">5</text>
+      <circle cx="232" cy="243" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="247" fill="#64748b">17</text>
+      <circle cx="232" cy="266" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="270" fill="#64748b">16</text>
+      <circle cx="232" cy="289" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="293" fill="#64748b">4</text>
+      <circle cx="232" cy="312" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="316" fill="#64748b">0</text>
+      <circle cx="232" cy="335" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="339" fill="#64748b">2</text>
+      <circle cx="232" cy="358" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="362" fill="#64748b">15</text>
+      <circle cx="232" cy="381" r="5.5" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/><text x="220" y="385" fill="#64748b">13</text>
+    </g>
+
+    <!-- Bottom Connectors: JST-PH 2.0 (left) + RST button + Micro-USB (right) -->
+    <!-- JST-PH 2.0mm White Connector (Matches Octavian's exact board photo!) -->
+    <rect x="20" y="405" width="66" height="44" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+    <text x="53" y="423" fill="#0f172a" font-size="9.5" font-weight="800" text-anchor="middle">JST-PH 2.0</text>
+    <!-- Pin + is on the OUTER edge (near G), Pin - is on the INNER edge (near RST) -->
+    <circle cx="38" cy="437" r="5" fill="#ef4444"/>
+    <text x="38" y="401" fill="#ef4444" font-size="14" font-weight="900" text-anchor="middle">+</text>
+    <circle cx="68" cy="437" r="5" fill="#1e293b"/>
+    <text x="68" y="401" fill="#e2e8f0" font-size="15" font-weight="900" text-anchor="middle">-</text>
+
+    <!-- RST Button -->
+    <rect x="104" y="416" width="22" height="22" rx="4" fill="#334155" stroke="#94a3b8"/>
+    <circle cx="115" cy="427" r="5" fill="#cbd5e1"/>
+    <text x="115" y="411" fill="#94a3b8" font-size="9" text-anchor="middle">RST</text>
+
+    <!-- Micro-USB Port -->
+    <rect x="148" y="411" width="68" height="38" rx="4" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="182" y="434" fill="#0f172a" font-size="10" font-weight="800" text-anchor="middle">MICRO-USB</text>
+  </g>
+
+  <!-- ==================== 3. AD8232 HEART MONITOR MODULE (RIGHT) ==================== -->
+  <g transform="translate(740, 145)" filter="url(#shadow)">
+    <rect x="0" y="0" width="215" height="232" rx="10" fill="url(#adGrad)" stroke="#f87171" stroke-width="2"/>
+    <text x="108" y="28" fill="#ffffff" font-size="15" font-weight="800" text-anchor="middle">AD8232 MODUL</text>
+    <text x="108" y="44" fill="#fecaca" font-size="10.5" text-anchor="middle">Bio-Potenzial Frontend (35,6 × 28 mm)</text>
+
+    <!-- AD8232 IC -->
+    <rect x="112" y="88" width="42" height="42" rx="4" fill="#111827" stroke="#9ca3af" stroke-width="1.2"/>
+    <text x="133" y="113" fill="#e5e7eb" font-size="8.5" font-weight="700" text-anchor="middle">AD8232</text>
+
+    <!-- 3.5mm Audio Jack on right edge -->
+    <rect x="172" y="142" width="52" height="46" rx="4" fill="#111827" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="198" y="169" fill="#f8fafc" font-size="9.5" font-weight="700" text-anchor="middle">3,5 mm</text>
+    <text x="198" y="181" fill="#94a3b8" font-size="8.5" text-anchor="middle">KLINKE</text>
+
+    <!-- Left 6-pin Header (matches image6.jpeg order: GND, 3.3v, OUTPUT, LO-, LO+, SDN) -->
+    <g font-size="11" font-weight="700">
+      <circle cx="16" cy="70"  r="6" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/><text x="29" y="74" fill="#ffffff">GND</text>
+      <circle cx="16" cy="98"  r="6" fill="#ef4444" stroke="#fecaca" stroke-width="1.8"/><text x="29" y="102" fill="#fecaca">3.3v</text>
+      <circle cx="16" cy="126" r="6" fill="#eab308" stroke="#fef08a" stroke-width="1.8"/><text x="29" y="130" fill="#fef08a">OUTPUT</text>
+      <circle cx="16" cy="154" r="6" fill="#a855f7" stroke="#e9d5ff" stroke-width="1.8"/><text x="29" y="158" fill="#e9d5ff">LO-</text>
+      <circle cx="16" cy="182" r="6" fill="#06b6d4" stroke="#a5f3fc" stroke-width="1.8"/><text x="29" y="186" fill="#a5f3fc">LO+</text>
+      <circle cx="16" cy="210" r="5.5" fill="#450a0a" stroke="#fca5a5" stroke-width="1.2"/><text x="29" y="214" fill="#fca5a5">SDN (offen)</text>
+    </g>
+  </g>
+
+  <!-- ==================== 4. 3-LEAD ELECTRODES (FAR RIGHT) ==================== -->
+  <g transform="translate(1010, 145)" filter="url(#shadow)">
+    <rect x="0" y="0" width="142" height="232" rx="10" fill="#131c31" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.4"/>
+    <text x="71" y="24" fill="#f8fafc" font-size="12" font-weight="700" text-anchor="middle">3× Ag/AgCl PADS</text>
+    <text x="71" y="39" fill="#94a3b8" font-size="10" text-anchor="middle">(TIGA-MED 43mm)</text>
+
+    <!-- Red RA -->
+    <circle cx="38" cy="78" r="18" fill="#f8fafc" stroke="#ef4444" stroke-width="3.5"/>
+    <circle cx="38" cy="78" r="6" fill="#ef4444"/>
+    <text x="64" y="75" fill="#fca5a5" font-size="11" font-weight="700">ROT (RA)</text>
+    <text x="64" y="89" fill="#cbd5e1" font-size="9.5">Muskelbauch 1</text>
+
+    <!-- Yellow LA -->
+    <circle cx="38" cy="136" r="18" fill="#f8fafc" stroke="#eab308" stroke-width="3.5"/>
+    <circle cx="38" cy="136" r="6" fill="#eab308"/>
+    <text x="64" y="133" fill="#fef08a" font-size="11" font-weight="700">GELB (LA)</text>
+    <text x="64" y="147" fill="#cbd5e1" font-size="9.5">~2 cm daneben</text>
+
+    <!-- Green RL -->
+    <circle cx="38" cy="194" r="18" fill="#f8fafc" stroke="#22c55e" stroke-width="3.5"/>
+    <circle cx="38" cy="194" r="6" fill="#22c55e"/>
+    <text x="64" y="191" fill="#86efac" font-size="11" font-weight="700">GRÜN (RL)</text>
+    <text x="64" y="205" fill="#cbd5e1" font-size="9.5">Knochen (Ref)</text>
+  </g>
+
+  <!-- ==================== WIRING CONNECTIONS ==================== -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 1) Battery BAT+ -> Switch Pin 1 -> Switch COM -> JST-PH (+) [outer left pin x=365+38=403, y=130+437=567] -->
+    <path d="M 270 197 L 298 197 L 298 318 L 136 318 L 136 421" stroke="#ef4444" stroke-width="3.5"/>
+    <path d="M 162 421 L 162 608 L 403 608 L 403 572" stroke="#ef4444" stroke-width="3.5"/>
+
+    <!-- 2) Battery BAT- -> JST-PH (-) [inner right pin x=365+68=433, y=567] -->
+    <path d="M 270 241 L 316 241 L 316 626 L 433 626 L 433 572" stroke="#94a3b8" stroke-width="3.5"/>
+
+    <!-- 3) ESP32 3V (x=597, y=235) -> AD8232 3.3v (x=756, y=243) -->
+    <path d="M 597 235 L 675 235 L 675 243 L 756 243" stroke="#ef4444" stroke-width="3.5"/>
+
+    <!-- 4) ESP32 G (x=381, y=511) -> routed below board -> AD8232 GND (x=756, y=215) -->
+    <path d="M 381 511 L 342 511 L 342 115 L 690 115 L 690 215 L 756 215" stroke="#e2e8f0" stroke-width="3.2"/>
+
+    <!-- 5) ESP32 GPIO34 (x=381, y=304) -> AD8232 OUTPUT (x=756, y=271) -->
+    <path d="M 381 304 L 332 304 L 332 592 L 650 592 L 650 271 L 756 271" stroke="#eab308" stroke-width="3.5"/>
+
+    <!-- 6) ESP32 GPIO32 (x=381, y=350) -> AD8232 LO+ (x=756, y=327) [dashed = empfohlen] -->
+    <path d="M 381 350 L 324 350 L 324 606 L 668 606 L 668 327 L 756 327" stroke="#06b6d4" stroke-width="2.8" stroke-dasharray="7 4"/>
+
+    <!-- 7) ESP32 GPIO33 (x=381, y=373) -> AD8232 LO- (x=756, y=299) [dashed = empfohlen] -->
+    <path d="M 381 373 L 314 373 L 314 620 L 684 620 L 684 299 L 756 299" stroke="#a855f7" stroke-width="2.8" stroke-dasharray="7 4"/>
+
+    <!-- 8) 3.5mm Audio Jack (x=964, y=310) -> Electrodes -->
+    <path d="M 964 300 L 986 300 L 986 223 L 1030 223" stroke="#ef4444" stroke-width="2.6"/>
+    <path d="M 964 310 L 994 310 L 994 281 L 1030 281" stroke="#eab308" stroke-width="2.6"/>
+    <path d="M 964 320 L 986 320 L 986 339 L 1030 339" stroke="#22c55e" stroke-width="2.6"/>
+  </g>
+
+  <!-- ==================== 5. PIN MAPPING TABLE + SAFETY WARNINGS (BOTTOM) ==================== -->
+  <!-- Left Warning Box: JST-PH Polarity & Safety -->
+  <g transform="translate(55, 650)">
+    <rect x="0" y="0" width="558" height="80" rx="8" fill="#2a1215" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="16" y="23" fill="#fca5a5" font-size="13" font-weight="800">⚠️ KRITISCHE SICHERHEITS- &amp; POLARITÄTS-CHECKLISTE</text>
+    <text x="16" y="43" fill="#fecaca" font-size="11.5">1. JST-PH Polarität prüfen! Auf deinem LOLIN32 Lite ist (+) außen (bei G) und (-) innen (bei RST).</text>
+    <text x="16" y="60" fill="#fecaca" font-size="11.5">2. Körpermessungen IMMER NUR im LiPo-Akkubetrieb! Niemals beim Tragen per USB laden!</text>
+  </g>
+
+  <!-- Right Legend & Wire Table -->
+  <g transform="translate(632, 420)">
+    <rect x="0" y="0" width="520" height="310" rx="10" fill="#131c31" stroke="#334155" stroke-width="1.4"/>
+    <text x="20" y="28" fill="#f8fafc" font-size="14" font-weight="700">VERBINDUNGSTABELLE (EXAKTE PINS)</text>
+    <line x1="20" y1="38" x2="500" y2="38" stroke="#334155"/>
+
+    <!-- Header -->
+    <g font-size="11" font-weight="700" fill="#94a3b8">
+      <text x="20" y="58">LEITUNG</text>
+      <text x="132" y="58">LOLIN32 LITE</text>
+      <text x="245" y="58">AD8232 / AKKU</text>
+      <text x="380" y="58">ZWECK</text>
+    </g>
+
+    <!-- Rows -->
+    <g font-size="11.5">
+      <circle cx="28" cy="80" r="5" fill="#ef4444"/><text x="40" y="84" fill="#fca5a5">Rot (3,3V)</text>
+      <text x="132" y="84" fill="#f8fafc">3V</text><text x="245" y="84" fill="#f8fafc">3.3v</text><text x="380" y="84" fill="#cbd5e1">Sensor-Strom</text>
+
+      <circle cx="28" cy="108" r="5" fill="#e2e8f0"/><text x="40" y="112" fill="#e2e8f0">Schwarz (GND)</text>
+      <text x="132" y="112" fill="#f8fafc">G</text><text x="245" y="112" fill="#f8fafc">GND</text><text x="380" y="112" fill="#cbd5e1">Masse</text>
+
+      <circle cx="28" cy="136" r="5" fill="#eab308"/><text x="40" y="140" fill="#fef08a">Gelb (Signal)</text>
+      <text x="132" y="140" fill="#f8fafc">34 (ADC1_CH6)</text><text x="245" y="140" fill="#f8fafc">OUTPUT</text><text x="380" y="140" fill="#cbd5e1">EMG-Analogwert</text>
+
+      <circle cx="28" cy="164" r="5" fill="#06b6d4"/><text x="40" y="168" fill="#a5f3fc">Cyan (opt.)</text>
+      <text x="132" y="168" fill="#f8fafc">32</text><text x="245" y="168" fill="#f8fafc">LO+</text><text x="380" y="168" fill="#cbd5e1">Elektrode-Ab +</text>
+
+      <circle cx="28" cy="192" r="5" fill="#a855f7"/><text x="40" y="196" fill="#e9d5ff">Lila (opt.)</text>
+      <text x="132" y="196" fill="#f8fafc">33</text><text x="245" y="196" fill="#f8fafc">LO-</text><text x="380" y="196" fill="#cbd5e1">Elektrode-Ab -</text>
+
+      <circle cx="28" cy="220" r="5" fill="#ef4444"/><text x="40" y="224" fill="#fca5a5">Akku +</text>
+      <text x="132" y="224" fill="#f8fafc">JST-PH (+)</text><text x="245" y="224" fill="#f8fafc">über Schalter</text><text x="380" y="224" fill="#cbd5e1">Ein/Aus-Schalter</text>
+
+      <circle cx="28" cy="248" r="5" fill="#64748b"/><text x="40" y="252" fill="#cbd5e1">Akku -</text>
+      <text x="132" y="252" fill="#f8fafc">JST-PH (-)</text><text x="245" y="252" fill="#f8fafc">LiPo BAT-</text><text x="380" y="252" fill="#cbd5e1">Akku-Masse</text>
+    </g>
+
+    <line x1="20" y1="268" x2="500" y2="268" stroke="#334155"/>
+    <text x="20" y="292" fill="#34d399" font-size="11.5" font-weight="600">✓ Gestrichelte Leitungen (LO+/LO-) sind optional dank internem INPUT_PULLDOWN.</text>
+  </g>
+</svg>

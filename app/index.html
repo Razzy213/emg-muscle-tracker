@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b14" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>EMG Muscle Tracker — Gym & KOL Lab</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top App Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <img src="./icon.svg" alt="EMG Logo" class="brand-icon" />
+          <div>
+            <div class="brand-title">EMG Muscle Tracker</div>
+            <div class="brand-sub" id="statusSub">ESP32 BLE • AD8232 • KOL</div>
+          </div>
+        </div>
+        <div class="status-pill" id="connectionPill">
+          <span class="dot"></span>
+          <span id="connectionLabel">Getrennt</span>
+        </div>
+      </header>
+
+      <!-- Lead-Off Safety Banner -->
+      <div class="alert-banner hidden" id="leadOffBanner">
+        ⚠️ <strong>Elektrode gelöst (LO+/LO-)!</strong> Bitte Klebe-Pad festdrücken — Zählung pausiert.
+      </div>
+
+      <!-- Calibration Progress Banner -->
+      <div class="cal-banner hidden" id="calBanner">
+        <span id="calBannerText">Kalibrierung läuft...</span>
+        <span class="mono" id="calCountdown">3.0 s</span>
+      </div>
+
+      <!-- Main Scrollable Viewport -->
+      <main class="content">
+        <!-- ==================== TAB 1: LIVE TRAINING ==================== -->
+        <section class="tab-panel active" id="tab-live">
+          <!-- Connection Quick Controls -->
+          <div class="card connect-bar">
+            <button class="btn btn-primary" id="btnConnectBle">
+              <span>⚡ BLE verbinden</span>
+            </button>
+            <button class="btn btn-secondary" id="btnConnectDemo">
+              <span>▶ Demo starten</span>
+            </button>
+            <button class="btn btn-ghost" id="btnConnectSerial" title="USB-Serial (nur Tisch-Test!)">
+              <span>USB</span>
+            </button>
+            <button class="btn btn-danger hidden" id="btnDisconnect">
+              <span>Trennen</span>
+            </button>
+          </div>
+
+          <!-- Active Exercise & Weight Selector -->
+          <div class="card exercise-strip">
+            <div class="field-group">
+              <label for="selectExercise">Übung</label>
+              <select id="selectExercise"></select>
+            </div>
+            <div class="field-group weight-field">
+              <label for="inputWeight">Last (kg)</label>
+              <input type="number" id="inputWeight" min="0" max="300" step="2.5" value="10" />
+            </div>
+          </div>
+
+          <!-- Hero Telemetry: Reps + Live %MVC -->
+          <div class="hero-grid">
+            <div class="card rep-card" id="repCard">
+              <div class="metric-label">WIEDERHOLUNGEN</div>
+              <div class="rep-number mono" id="repCountDisplay">0</div>
+              <div class="rep-sub">
+                <span id="tutDisplay">TUT 0,0 s</span> • <span id="h1LiveDisplay">H1 —</span>
+              </div>
+            </div>
+            <div class="card mvc-card">
+              <div class="metric-label">MUSKELSPANNUNG</div>
+              <div class="mvc-value mono" id="mvcDisplay">0%</div>
+              <div class="meter-track">
+                <div class="meter-fill" id="mvcBarFill"></div>
+                <div class="meter-thresh" id="mvcBarThresh"></div>
+              </div>
+              <div class="mvc-meta mono">
+                <span>Peak: <strong id="peakDisplay">0%</strong></span>
+                <span id="mvDisplay">0 mV</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Coach Feedback Strip -->
+          <div class="coach-strip" id="coachStrip">
+            <span class="coach-badge">COACH</span>
+            <span id="coachText">Verbinde deinen ESP32 per BLE oder starte den Demo-Modus.</span>
+          </div>
+
+          <!-- 60fps Live EMG Graph -->
+          <div class="card graph-card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Live EMG-Hüllkurve (500 Hz DSP)</div>
+                <div class="card-hint" id="filterStatusHint">15 Hz HPF • 50 Hz Notch • 100 ms RMS</div>
+              </div>
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleRawOverlay" />
+                <span>Rohsignal</span>
+              </label>
+            </div>
+            <div class="graph-wrap">
+              <canvas id="emgCanvas"></canvas>
+            </div>
+            <!-- Threshold Slider -->
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="sliderThreshold">Schwellenwert (Rep-Punkt)</label>
+                <span class="mono accent-amber" id="thresholdValueLabel">50 %</span>
+              </div>
+              <input type="range" id="sliderThreshold" min="15" max="90" value="50" />
+            </div>
+          </div>
+
+          <!-- Demo Controls (only shown when Demo active) -->
+          <div class="card demo-card hidden" id="demoControlsCard">
+            <div class="card-header">
+              <div class="card-title">Demo-Simulator (für Lehrer / Test)</div>
+              <span class="tag tag-cyan">OFFLINE</span>
+            </div>
+            <div class="demo-btn-row">
+              <button class="btn btn-primary" id="btnManualFlex">💪 Halten = Anspannen</button>
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleDemoAuto" checked />
+                <span>Auto-Satz</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleDemoLeadOff" />
+                <span>Pad ab</span>
+              </label>
+            </div>
+            <div class="hint-sm">
+              Ändere oben die <strong>Last (kg)</strong> auf 5, 10 und 15 kg und speichere je einen Satz, um alle KOL-Hypothesen (H1–H3) live zu demonstrieren!
+            </div>
+          </div>
+
+          <!-- Calibration & Set Actions -->
+          <div class="card actions-card">
+            <div class="card-header">
+              <div class="card-title">Kalibrierung & Satz-Steuerung</div>
+              <div class="sound-toggles">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="toggleSound" checked />
+                  <span>🔊 Ton</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="toggleHaptic" checked />
+                  <span>📳 Vib</span>
+                </label>
+              </div>
+            </div>
+            <div class="btn-grid-2">
+              <button class="btn btn-secondary" id="btnCalRest">1. Ruhe kalibrieren (3s)</button>
+              <button class="btn btn-secondary" id="btnCalMvc">2. Max-Flex / MVC (3s)</button>
+              <button class="btn btn-emerald" id="btnSaveSet">💾 Satz speichern</button>
+              <button class="btn btn-ghost" id="btnResetSet">↺ Satz zurücksetzen</button>
+            </div>
+            <div class="cal-values mono" id="calValuesDisplay">
+              Basis: Ruhe 55 | Max (MVC) 880
+            </div>
+          </div>
+
+          <!-- ESP32 Hardware Filter Controls (shown when BLE/Serial active) -->
+          <div class="card hidden" id="hwFilterCard">
+            <div class="card-header">
+              <div class="card-title">ESP32 On-Board DSP Steuerung</div>
+              <button class="btn btn-ghost btn-sm" id="btnBlinkLed">💡 LED blinken</button>
+            </div>
+            <div class="demo-btn-row">
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleHwNotch" checked />
+                <span>50 Hz Netz-Notch</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleHwHpf" checked />
+                <span>15 Hz Hochpass</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: ÜBUNGEN & STICKER-GUIDE ==================== -->
+        <section class="tab-panel" id="tab-exercises">
+          <div class="section-intro">
+            <h2>Übungen & Beste Sticker-Stellen (SENIAM)</h2>
+            <p>
+              Für maximale Signalqualität beim AD8232: Haut kurz entfetten, <strong>Rot (RA)</strong> &amp; <strong>Gelb (LA)</strong> im Abstand von <strong>ca. 2 cm längs zur Muskelfaser</strong> auf den Muskelbauch kleben, <strong>Grün (RL)</strong> immer auf einen <strong>Knochen</strong> (Referenz).
+            </p>
+          </div>
+          <div class="filter-pills" id="exerciseGroupPills"></div>
+          <div class="exercise-list" id="exerciseCardsContainer"></div>
+        </section>
+
+        <!-- ==================== TAB 3: KOL-LABOR (H1, H2, H3) ==================== -->
+        <section class="tab-panel" id="tab-kol">
+          <div class="section-intro">
+            <h2>KOL-Wissenschaftslabor (Hypothesen H1–H3)</h2>
+            <p>
+              Automatische Auswertung deiner gespeicherten Sätze exakt nach deinem Projektbericht — inklusive 1-Klick CSV-Export für Excel, Word &amp; Präsentation.
+            </p>
+          </div>
+
+          <div class="card kol-toolbar">
+            <div class="field-group">
+              <label for="kolExerciseFilter">Filter nach Übung</label>
+              <select id="kolExerciseFilter"></select>
+            </div>
+            <div class="btn-grid-2">
+              <button class="btn btn-primary" id="btnExportKolCsv">📊 KOL-Auswertung CSV</button>
+              <button class="btn btn-secondary" id="btnExportRawCsv">📈 Rohdaten-Log CSV</button>
+            </div>
+          </div>
+
+          <!-- H1 Card -->
+          <div class="card hyp-card">
+            <div class="hyp-head">
+              <div>
+                <span class="tag tag-cyan">HYPOTHESE H1</span>
+                <h3>Anspannung deutlich höher als Ruhe (≥ 2,0 : 1)</h3>
+              </div>
+              <span class="status-badge" id="h1Badge">Offen</span>
+            </div>
+            <div class="hyp-big-metric mono" id="h1MetricValue">— : 1</div>
+            <p class="hint-sm">Berechnet als Mittelwert der Aktivitäts-Hüllkurve geteilt durch den Ruhe-Mittelwert.</p>
+          </div>
+
+          <!-- H2 Card -->
+          <div class="card hyp-card">
+            <div class="hyp-head">
+              <div>
+                <span class="tag tag-cyan">HYPOTHESE H2</span>
+                <h3>Signalhöhe steigt mit der Last (z. B. 5 / 10 / 15 kg)</h3>
+              </div>
+              <span class="status-badge" id="h2Badge">Min. 2 Lasten nötig</span>
+            </div>
+            <div class="bar-chart" id="h2ChartContainer"></div>
+          </div>
+
+          <!-- H3 Card -->
+          <div class="card hyp-card">
+            <div class="hyp-head">
+              <div>
+                <span class="tag tag-cyan">HYPOTHESE H3</span>
+                <h3>Amplitude steigt gegen Satzende durch Ermüdung</h3>
+              </div>
+              <span class="status-badge" id="h3Badge">Satz ≥ 4 Reps nötig</span>
+            </div>
+            <div class="hyp-big-metric mono" id="h3MetricValue">—</div>
+            <div class="bar-chart" id="h3ChartContainer"></div>
+          </div>
+
+          <!-- Quick Demo Seed for Teacher -->
+          <div class="card">
+            <div class="card-title">KOL-Messprotokoll testen</div>
+            <p class="hint-sm">
+              Noch keine echten Sätze gespeichert? Du kannst im Live-Tab echte oder simulierte Sätze (z. B. 5 kg, 10 kg, 15 kg) speichern — sie erscheinen sofort hier in den Diagrammen.
+            </p>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: BLUEPRINT & 3D-GEHÄUSE ==================== -->
+        <section class="tab-panel" id="tab-blueprint">
+          <div class="section-intro">
+            <h2>Hardware- & 3D-Gehäuse-Blueprint</h2>
+            <p>
+              Interaktives 3D-Modell (echte STL-Daten), exakter Schaltplan für LOLIN32 Lite + AD8232 + 1S LiPo sowie Einkaufs- &amp; Sicherheits-Checkliste.
+            </p>
+          </div>
+
+          <!-- Interactive 3D STL Case Viewer -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">3D-Gehäuse (Interaktive STL-Vorschau)</div>
+                <div class="card-hint">67 × 59 × 28,5 mm • 25 mm Klettband • Support-frei</div>
+              </div>
+              <span class="tag tag-emerald">3 TEILE</span>
+            </div>
+            <div class="stl-wrap">
+              <canvas id="stlCanvas"></canvas>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="sliderExplode">Explosionsansicht (Schichtaufbau)</label>
+                <span class="mono" id="explodeLabel">72 %</span>
+              </div>
+              <input type="range" id="sliderExplode" min="0" max="100" value="72" />
+            </div>
+            <div class="demo-btn-row">
+              <label class="toggle-chip"><input type="checkbox" id="chkBase" checked /><span>Unterschale</span></label>
+              <label class="toggle-chip"><input type="checkbox" id="chkDivider" checked /><span>LiPo-Schutz</span></label>
+              <label class="toggle-chip"><input type="checkbox" id="chkLid" checked /><span>Deckel</span></label>
+            </div>
+            <div class="download-row">
+              <a class="btn btn-secondary btn-sm" href="./assets/emg_case_base.stl" download>⬇ base.stl</a>
+              <a class="btn btn-secondary btn-sm" href="./assets/emg_case_divider.stl" download>⬇ divider.stl</a>
+              <a class="btn btn-secondary btn-sm" href="./assets/emg_case_lid.stl" download>⬇ lid.stl</a>
+            </div>
+          </div>
+
+          <!-- Wiring Blueprint SVG -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Verdrahtungsplan (Kompakt ohne Breadboard)</div>
+              <a class="btn btn-ghost btn-sm" href="./assets/wiring_diagram.svg" target="_blank">Vollbild ↗</a>
+            </div>
+            <img src="./assets/wiring_diagram.svg" alt="Schaltplan ESP32 AD8232 LiPo" class="blueprint-img" />
+          </div>
+
+          <!-- Technical Drawing SVG -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Technische Zeichnung & Druckparameter</div>
+              <a class="btn btn-ghost btn-sm" href="./assets/case_blueprint.svg" target="_blank">Vollbild ↗</a>
+            </div>
+            <img src="./assets/case_blueprint.svg" alt="3D Gehäuse Technische Zeichnung" class="blueprint-img" />
+          </div>
+
+          <!-- Safety & Polarity Checklist -->
+          <div class="card safety-card">
+            <div class="card-title">⚠️ Sicherheit & JST-PH Polarität</div>
+            <ul class="safety-list">
+              <li><strong>LiPo-Polung am LOLIN32 Lite:</strong> Pin außen (bei <code>G</code>) ist <strong>+ (Rot)</strong>, Pin innen (bei <code>RST</code>) ist <strong>− (Schwarz)</strong>. Vor dem Einstecken prüfen!</li>
+              <li><strong>Körpermessungen NUR per Akku:</strong> Elektroden niemals tragen, während USB am PC oder Ladegerät steckt!</li>
+              <li><strong>Lötstellen reinigen:</strong> Falls das säurehaltige Flussmittel (CFH FM 344) genutzt wurde, Platinen stromlos mit Isopropanol reinigen.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: VERLAUF ==================== -->
+        <section class="tab-panel" id="tab-history">
+          <div class="section-intro">
+            <h2>Trainings- & Messverlauf</h2>
+            <p>Alle lokal auf deinem Handy gespeicherten Sätze (bleiben auch offline erhalten).</p>
+          </div>
+          <div class="card history-toolbar">
+            <div class="mono" id="historyStatsSummary">0 Sätze gespeichert</div>
+            <button class="btn btn-ghost btn-sm" id="btnClearHistory">Alle löschen</button>
+          </div>
+          <div id="historyListContainer" class="history-list"></div>
+        </section>
+      </main>
+
+      <!-- Mobile Bottom Navigation -->
+      <nav class="bottom-nav" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-tab="live">
+          <span class="nav-icon">📈</span>
+          <span>Live</span>
+        </button>
+        <button class="nav-item" data-tab="exercises">
+          <span class="nav-icon">💪</span>
+          <span>Übungen</span>
+        </button>
+        <button class="nav-item" data-tab="kol">
+          <span class="nav-icon">🧪</span>
+          <span>KOL-Lab</span>
+        </button>
+        <button class="nav-item" data-tab="blueprint">
+          <span class="nav-icon">📐</span>
+          <span>Blueprint</span>
+        </button>
+        <button class="nav-item" data-tab="history">
+          <span class="nav-icon">🗂️</span>
+          <span>Verlauf</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

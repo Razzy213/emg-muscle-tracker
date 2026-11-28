@@ -1,0 +1,15 @@
+{
+  "name": "emg-muscle-tracker-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile PWA für den DIY ESP32 + AD8232 EMG-Muskeltracker (BLE, Live-Graph, Rep-Counter, SENIAM-Guide & KOL-Labor)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

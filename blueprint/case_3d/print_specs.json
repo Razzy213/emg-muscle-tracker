@@ -1,0 +1,32 @@
+{
+  "emg_case_base.stl": {
+    "triangles": 1504,
+    "dims_mm": [
+      82.0,
+      59.0,
+      26.5
+    ],
+    "volume_cm3": 27.02,
+    "watertight": true
+  },
+  "emg_case_divider.stl": {
+    "triangles": 676,
+    "dims_mm": [
+      61.5,
+      53.5,
+      9.7
+    ],
+    "volume_cm3": 7.74,
+    "watertight": true
+  },
+  "emg_case_lid.stl": {
+    "triangles": 1452,
+    "dims_mm": [
+      67.0,
+      59.0,
+      4.0
+    ],
+    "volume_cm3": 8.33,
+    "watertight": true
+  }
+}
