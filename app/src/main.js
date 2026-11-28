@@ -69,7 +69,7 @@ const el = {
   repCard: document.getElementById('repCard'),
   repCountDisplay: document.getElementById('repCountDisplay'),
   tutDisplay: document.getElementById('tutDisplay'),
-  h1LiveDisplay: document.getElementById('h1LiveDisplay'),
+  snrLiveDisplay: document.getElementById('snrLiveDisplay'),
   mvcDisplay: document.getElementById('mvcDisplay'),
   mvcBarFill: document.getElementById('mvcBarFill'),
   mvcBarThresh: document.getElementById('mvcBarThresh'),
@@ -105,16 +105,8 @@ const el = {
   exerciseGroupPills: document.getElementById('exerciseGroupPills'),
   exerciseCardsContainer: document.getElementById('exerciseCardsContainer'),
 
-  kolExerciseFilter: document.getElementById('kolExerciseFilter'),
-  btnExportKolCsv: document.getElementById('btnExportKolCsv'),
+  btnExportWorkoutsCsv: document.getElementById('btnExportWorkoutsCsv'),
   btnExportRawCsv: document.getElementById('btnExportRawCsv'),
-  h1Badge: document.getElementById('h1Badge'),
-  h1MetricValue: document.getElementById('h1MetricValue'),
-  h2Badge: document.getElementById('h2Badge'),
-  h2ChartContainer: document.getElementById('h2ChartContainer'),
-  h3Badge: document.getElementById('h3Badge'),
-  h3MetricValue: document.getElementById('h3MetricValue'),
-  h3ChartContainer: document.getElementById('h3ChartContainer'),
 
   sliderExplode: document.getElementById('sliderExplode'),
   explodeLabel: document.getElementById('explodeLabel'),
@@ -187,8 +179,8 @@ const sensor = new SensorConnection({
     el.repCountDisplay.textContent = String(processed.repCount);
     el.tutDisplay.textContent = `TUT ${(processor.totalTutMs / 1000).toFixed(1)} s`;
 
-    const h1 = processor.getLiveH1Ratio();
-    el.h1LiveDisplay.textContent = h1.ratio > 0 ? `H1 ${h1.ratio}:1` : 'H1 —';
+    const snr = processor.getSignalContrastRatio();
+    el.snrLiveDisplay.textContent = snr.ratio > 0 ? `SNR ${snr.ratio}:1` : 'SNR —';
 
     // Rep-Feedback (Audio + Vibration + Visual Pulse)
     if (processed.repCompleted) {
@@ -243,7 +235,7 @@ const sensor = new SensorConnection({
       el.statusSub.textContent = detail;
     } else {
       el.connectionLabel.textContent = 'Getrennt';
-      el.statusSub.textContent = detail || 'ESP32 BLE • AD8232 • KOL';
+      el.statusSub.textContent = detail || 'ESP32 BLE • AD8232 • 500 Hz DSP';
       el.leadOffBanner.classList.add('hidden');
     }
   },
@@ -264,7 +256,6 @@ function switchTab(tabId) {
   navButtons.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
   panels.forEach((p) => p.classList.toggle('active', p.id === `tab-${tabId}`));
 
-  if (tabId === 'kol') renderKolLab();
   if (tabId === 'history') renderHistory();
   if (tabId === 'blueprint') {
     stlViewer.loadParts().then(() => stlViewer.render());
@@ -281,10 +272,6 @@ function populateExerciseSelects() {
     (e) => `<option value="${e.id}">${e.name} (${e.group})</option>`
   ).join('');
   el.selectExercise.value = selectedExerciseId;
-
-  el.kolExerciseFilter.innerHTML =
-    `<option value="all">Alle Übungen kombiniert</option>` +
-    EXERCISES.map((e) => `<option value="${e.id}">${e.name}</option>`).join('');
 }
 
 function renderExerciseAtlas() {
@@ -345,90 +332,6 @@ function renderExerciseAtlas() {
   });
 }
 
-// -------------------- KOL-Labor Renderer --------------------
-function renderKolLab() {
-  const filterId = el.kolExerciseFilter.value || 'all';
-  const summary = processor.computeKolSummary(filterId);
-
-  // H1
-  el.h1MetricValue.textContent = summary.h1.ratio > 0 ? `${summary.h1.ratio} : 1` : '— : 1';
-  el.h1Badge.className = 'status-badge';
-  if (summary.h1.passed === true) {
-    el.h1Badge.textContent = '✓ Bestätigt (≥ 2:1)';
-    el.h1Badge.classList.add('pass');
-  } else if (summary.h1.passed === false) {
-    el.h1Badge.textContent = 'Unter Ziel (< 2:1)';
-    el.h1Badge.classList.add('fail');
-  } else {
-    el.h1Badge.textContent = 'Noch keine Messung';
-  }
-
-  // H2
-  el.h2Badge.className = 'status-badge';
-  if (summary.h2.passed === true) {
-    el.h2Badge.textContent = '✓ Steigt mit Last';
-    el.h2Badge.classList.add('pass');
-  } else if (summary.h2.passed === false) {
-    el.h2Badge.textContent = 'Nicht eindeutig';
-    el.h2Badge.classList.add('fail');
-  } else {
-    el.h2Badge.textContent = 'Min. 2 Gewichte nötig';
-  }
-
-  if (summary.h2.loadGroups.length === 0) {
-    el.h2ChartContainer.innerHTML =
-      '<p class="hint-sm">Speichere Sätze mit verschiedenen Gewichten (z. B. 5 kg, 10 kg, 15 kg), um den H2-Lastvergleich zu sehen.</p>';
-  } else {
-    const maxEnv = Math.max(100, ...summary.h2.loadGroups.map((g) => g.meanPeakEnv));
-    el.h2ChartContainer.innerHTML = summary.h2.loadGroups
-      .map(
-        (g) => `
-        <div class="bar-row">
-          <strong class="mono">${g.weightKg} kg</strong>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((g.meanPeakEnv / maxEnv) * 100)}%"></div></div>
-          <span class="mono">${g.meanPeakPct}% (${g.setCount}×)</span>
-        </div>
-      `
-      )
-      .join('');
-  }
-
-  // H3
-  el.h3Badge.className = 'status-badge';
-  if (summary.h3.deltaPct !== null) {
-    const sign = summary.h3.deltaPct >= 0 ? '+' : '';
-    el.h3MetricValue.textContent = `${sign}${summary.h3.deltaPct} %`;
-    if (summary.h3.passed) {
-      el.h3Badge.textContent = '✓ Ermüdungsanstieg';
-      el.h3Badge.classList.add('pass');
-    } else {
-      el.h3Badge.textContent = 'Stabil / Kein Anstieg';
-      el.h3Badge.classList.add('fail');
-    }
-  } else {
-    el.h3MetricValue.textContent = '—';
-    el.h3Badge.textContent = 'Satz ≥ 4 Reps nötig';
-  }
-
-  if (summary.h3.series.length === 0) {
-    el.h3ChartContainer.innerHTML =
-      '<p class="hint-sm">Speichere einen Satz mit mindestens 4 Wiederholungen, um den Ermüdungsverlauf (Rep 1 bis Satzende) auszuwerten.</p>';
-  } else {
-    const maxPeak = Math.max(100, ...summary.h3.series.map((r) => r.peakPct));
-    el.h3ChartContainer.innerHTML = summary.h3.series
-      .map(
-        (r) => `
-        <div class="bar-row">
-          <span class="mono">Rep #${r.rep}</span>
-          <div class="bar-track"><div class="bar-fill fatigue" style="width:${Math.round((r.peakPct / maxPeak) * 100)}%"></div></div>
-          <span class="mono">${r.peakPct}% MVC</span>
-        </div>
-      `
-      )
-      .join('');
-  }
-}
-
 // -------------------- Verlauf Renderer --------------------
 function renderHistory() {
   const sets = processor.savedSets;
@@ -449,6 +352,7 @@ function renderHistory() {
         hour: '2-digit',
         minute: '2-digit',
       });
+      const ratio = s.snrRatio ?? s.h1Ratio ?? 0;
       return `
         <div class="card history-item">
           <div>
@@ -457,7 +361,7 @@ function renderHistory() {
             <div class="history-chips mono">
               <span class="stat-chip">${s.repCount} Reps</span>
               <span class="stat-chip">Ø Peak ${s.avgPeakPct}%</span>
-              <span class="stat-chip">H1 ${s.h1Ratio}:1</span>
+              <span class="stat-chip">SNR ${ratio}:1</span>
               <span class="stat-chip">TUT ${(s.totalTutMs / 1000).toFixed(1)}s</span>
             </div>
           </div>
@@ -588,7 +492,7 @@ el.btnResetSet.addEventListener('click', () => {
   el.repCountDisplay.textContent = '0';
   el.tutDisplay.textContent = 'TUT 0,0 s';
   el.peakDisplay.textContent = '0%';
-  el.h1LiveDisplay.textContent = 'H1 —';
+  el.snrLiveDisplay.textContent = 'SNR —';
   el.coachStrip.classList.remove('warn');
   el.coachText.textContent = 'Satz zurückgesetzt — bereit für den nächsten Satz.';
   showToast('Satz zurückgesetzt');
@@ -606,16 +510,15 @@ el.toggleHwHpf.addEventListener('change', (e) => {
   sensor.sendCommand(e.target.checked ? 'H' : 'h');
 });
 
-// KOL Exports
-el.kolExerciseFilter.addEventListener('change', () => renderKolLab());
-el.btnExportKolCsv.addEventListener('click', () => {
+// CSV Exports im Verlauf-Tab
+el.btnExportWorkoutsCsv.addEventListener('click', () => {
   if (processor.savedSets.length === 0) {
     showToast('Speichere zuerst mindestens einen Satz!');
     return;
   }
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-  downloadTextFile(`KOL_Auswertung_${stamp}.csv`, processor.exportKolSummaryCsv());
-  showToast('📊 KOL-Auswertung als CSV heruntergeladen');
+  downloadTextFile(`EMG_Workouts_${stamp}.csv`, processor.exportWorkoutsCsv());
+  showToast('📊 Gespeicherte Sätze als CSV heruntergeladen');
 });
 el.btnExportRawCsv.addEventListener('click', () => {
   if (processor.sessionLog.length === 0) {

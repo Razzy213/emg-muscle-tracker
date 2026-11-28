@@ -1,7 +1,7 @@
 {
-  "name": "EMG Muscle Tracker — Gym & KOL Lab",
+  "name": "EMG Muscle Tracker — BLE Gym Telemetry",
   "short_name": "EMG Tracker",
-  "description": "Live-Muskelaktivität, automatischer Wiederholungszähler, SENIAM-Elektroden-Guide & KOL-Auswertung für ESP32 + AD8232",
+  "description": "Drahtlose Live-Muskelaktivität, automatischer Wiederholungszähler, SENIAM-Elektroden-Guide & Hardware-Blueprint für ESP32 + AD8232",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

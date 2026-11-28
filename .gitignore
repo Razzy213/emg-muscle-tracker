@@ -17,6 +17,9 @@ __pycache__/
 venv/
 emg_log_*.csv
 
+# Local School / Private Notes (kept locally, excluded from public portfolio)
+Erste Etape/
+
 # Secrets / Environment
 .env
 .env.*

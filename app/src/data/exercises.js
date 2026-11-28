@@ -116,8 +116,8 @@ export const EXERCISES = [
     ra: 'Innenseite Unterarm, ca. 4 Finger unterhalb der Ellenbeuge',
     la: '2 cm Richtung Handgelenk entlang der Sehnenachse',
     rl: 'Referenz: Knöcherner Ellenbogen oder Handrücken-Knochen',
-    contactTip: 'Perfekt für schnelle KOL-Tischtests & Schulvorführungen: Faust ballen gibt sofort extrem klare, wiederholbare Ausschläge!',
-    formCue: 'Ideal für deinen H1/H2-Nachweis mit der Lehrkraft, weil du den Muskel jederzeit im Sitzen sauber demonstrieren kannst.',
+    contactTip: 'Perfekt für einen schnellen Sensor-Funktionstest: Kräftiges Faustballen liefert sofort extrem klare, wiederholbare Ausschläge!',
+    formCue: 'Handgelenk kontrolliert und ohne Schwung beugen — ideal für Griffkraft-Training und schnelle Kalibrierungs-Checks.',
     svgType: 'forearm',
   },
 ];

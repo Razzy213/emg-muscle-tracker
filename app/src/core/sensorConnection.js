@@ -3,7 +3,7 @@
  * Unterstützt 3 Datenquellen:
  *  1. Bluetooth Low Energy (Web Bluetooth) -> drahtlos mit ESP32 LOLIN32 Lite (Gym-Betrieb)
  *  2. USB Serial (Web Serial)              -> Tisch-Test am PC/Mac (ohne Elektroden am Körper!)
- *  3. Realistischer Demo-Simulator         -> Offline-Test & KOL-Präsentation ohne Hardware
+ *  3. Realistischer Demo-Simulator         -> Offline-Test & Portfolio-Demo ohne Hardware
  */
 
 export const BLE_UUIDS = {
@@ -292,9 +292,9 @@ export class SensorConnection {
         return;
       }
 
-      // Gewicht beeinflusst Ziel-Amplitude (demonstriert H2: 5 / 10 / 15 kg!)
+      // Gewicht beeinflusst Ziel-Amplitude (realistische Last-Skalierung)
       const loadFactor = Math.min(1.18, Math.max(0.45, 0.35 + this.simWeightKg * 0.048));
-      // Ermüdung über den Satz (demonstriert H3: Amplitude steigt gegen Satzende!)
+      // Progressive Muskelermüdung über den Satz
       const fatigueBoost = 1.0 + Math.min(0.24, this.simRepIndex * 0.028);
 
       let activation = 0; // 0..1

@@ -612,32 +612,7 @@ input[type='range'] {
   flex-wrap: wrap;
 }
 
-/* -------------------- KOL Lab -------------------- */
-.kol-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.hyp-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.hyp-head h3 {
-  margin: 4px 0 0;
-  font-size: 14px;
-}
-
-.hyp-big-metric {
-  font-size: 32px;
-  font-weight: 900;
-  color: var(--emerald-bright);
-  margin: 8px 0 2px;
-}
-
+/* -------------------- Tags & Badges -------------------- */
 .tag {
   display: inline-block;
   font-size: 10px;
@@ -655,60 +630,6 @@ input[type='range'] {
 .tag-emerald {
   background: rgba(16, 185, 129, 0.16);
   color: var(--emerald-bright);
-}
-
-.status-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.status-badge.pass {
-  background: rgba(16, 185, 129, 0.18);
-  color: var(--emerald-bright);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-}
-
-.status-badge.fail {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.45);
-}
-
-.bar-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: 74px 1fr 78px;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.bar-track {
-  height: 16px;
-  background: #070c17;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #0ea5e9, #10b981);
-  border-radius: 6px;
-}
-
-.bar-fill.fatigue {
-  background: linear-gradient(90deg, #10b981, #f59e0b);
 }
 
 /* -------------------- Blueprint & 3D STL Viewer -------------------- */
@@ -763,6 +684,12 @@ input[type='range'] {
 }
 
 /* -------------------- History -------------------- */
+.history-toolbar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .history-toolbar {
   display: flex;
   justify-content: space-between;
@@ -818,7 +745,7 @@ input[type='range'] {
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   z-index: 40;
 }
 

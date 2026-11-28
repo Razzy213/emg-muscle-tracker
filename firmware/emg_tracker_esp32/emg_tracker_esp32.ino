@@ -2,7 +2,7 @@
  * ============================================================================
  *  EMG Muscle Tracker — ESP32 Firmware (Wemos LOLIN32 Lite + AD8232)
  * ============================================================================
- *  Projekt:   KOL (Komplexe Lernleistung) — Tragbarer 1-Kanal EMG-Muskeltracker
+ *  Projekt:   Tragbarer 1-Kanal EMG-Muskeltracker fuer Gym-Telemetrie (BLE)
  *  Hardware:  Wemos LOLIN32 Lite (ESP32) + AD8232 Bio-Potenzial-Modul + 1S LiPo
  *
  *  PIN-BELEGUNG (exakt passend zum LOLIN32 Lite):

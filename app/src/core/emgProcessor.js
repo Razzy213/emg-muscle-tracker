@@ -3,7 +3,7 @@
  *  - Ruhe- & Maximalanspannungs-Kalibrierung (%MVC)
  *  - Wiederholungszählung mit Hysterese, Mindest-Haltezeit & Sperrzeit
  *  - Form-/Tempo-Coach (Time Under Tension, Peak-Bewertung)
- *  - Wissenschaftliche KOL-Hypothesen-Auswertung (H1, H2, H3) & CSV-Export
+ *  - Signal-Kontrast-Analyse (SNR) & CSV-Export für eigene Auswertungen
  */
 
 const STORAGE_KEY_SETS = 'emg_tracker_saved_sets_v1';
@@ -138,7 +138,7 @@ export class EmgProcessor {
       this.peakSessionPct = pctMvc;
     }
 
-    // 3) Ruhe- vs. Aktiv-Statistik für KOL-Hypothese H1 sammeln
+    // 3) Ruhe- vs. Aktiv-Statistik (Signal-Kontrast / SNR) sammeln
     if (!sample.leadOff) {
       const lowCut = this.thresholdPct * 0.4;
       if (pctMvc < lowCut) {
@@ -266,7 +266,7 @@ export class EmgProcessor {
     };
   }
 
-  getLiveH1Ratio() {
+  getSignalContrastRatio() {
     const restMean = this.restEnvCount >= 5 ? this.restEnvSum / this.restEnvCount : this.restBaseline;
     const activeMean =
       this.activeEnvCount >= 5
@@ -283,7 +283,7 @@ export class EmgProcessor {
   }
 
   saveCurrentSet({ exerciseId, exerciseName, weightKg, notes = '' }) {
-    const h1 = this.getLiveH1Ratio();
+    const snr = this.getSignalContrastRatio();
     const avgPeakPct =
       this.reps.length > 0
         ? Math.round(this.reps.reduce((s, r) => s + r.peakPct, 0) / this.reps.length)
@@ -291,7 +291,7 @@ export class EmgProcessor {
     const avgPeakEnv =
       this.reps.length > 0
         ? Math.round(this.reps.reduce((s, r) => s + r.peakEnv, 0) / this.reps.length)
-        : h1.activeMean;
+        : snr.activeMean;
 
     const record = {
       id: `set_${Date.now()}`,
@@ -303,9 +303,9 @@ export class EmgProcessor {
       avgPeakPct,
       maxPeakPct: Math.round(this.peakSessionPct),
       avgPeakEnv,
-      restMeanEnv: h1.restMean,
-      activeMeanEnv: h1.activeMean,
-      h1Ratio: h1.ratio,
+      restMeanEnv: snr.restMean,
+      activeMeanEnv: snr.activeMean,
+      snrRatio: snr.ratio,
       totalTutMs: this.totalTutMs,
       thresholdPct: this.thresholdPct,
       reps: this.reps.map((r) => ({ ...r })),
@@ -327,78 +327,6 @@ export class EmgProcessor {
     this._persistSets();
   }
 
-  /**
-   * Berechnet die automatische KOL-Hypothesen-Auswertung (H1, H2, H3)
-   * aus den gespeicherten Sätzen (plus optional laufendem Satz).
-   */
-  computeKolSummary(filterExerciseId = 'all') {
-    const sets =
-      filterExerciseId === 'all'
-        ? this.savedSets
-        : this.savedSets.filter((s) => s.exerciseId === filterExerciseId);
-
-    // H1: Signal Anspannung / Ruhe >= 2.0 : 1
-    const validH1 = sets.filter((s) => s.h1Ratio > 0);
-    const h1AvgRatio =
-      validH1.length > 0
-        ? Number((validH1.reduce((acc, s) => acc + s.h1Ratio, 0) / validH1.length).toFixed(2))
-        : this.getLiveH1Ratio().ratio;
-    const h1Passed = h1AvgRatio >= 2.0;
-
-    // H2: Signalhöhe steigt mit Last (Gruppiert nach weightKg)
-    const byWeight = new Map();
-    for (const s of sets) {
-      if (s.weightKg <= 0) continue;
-      if (!byWeight.has(s.weightKg)) byWeight.set(s.weightKg, []);
-      byWeight.get(s.weightKg).push(s);
-    }
-    const loadGroups = [...byWeight.entries()]
-      .sort((a, b) => a[0] - b[0])
-      .map(([weightKg, list]) => ({
-        weightKg,
-        setCount: list.length,
-        meanPeakPct: Math.round(list.reduce((a, s) => a + s.avgPeakPct, 0) / list.length),
-        meanPeakEnv: Math.round(list.reduce((a, s) => a + s.avgPeakEnv, 0) / list.length),
-      }));
-
-    let h2Passed = null;
-    if (loadGroups.length >= 2) {
-      let monotonic = true;
-      for (let i = 1; i < loadGroups.length; i++) {
-        if (loadGroups[i].meanPeakEnv <= loadGroups[i - 1].meanPeakEnv) {
-          monotonic = false;
-        }
-      }
-      h2Passed = monotonic;
-    }
-
-    // H3: Ermüdung gegen Satzende (Amplitude erste 2-3 Reps vs. letzte 2-3 Reps)
-    const fatigueSets = sets.filter((s) => s.reps && s.reps.length >= 4);
-    let h3DeltaPct = null;
-    let h3Series = [];
-    if (fatigueSets.length > 0) {
-      const latest = fatigueSets[0];
-      h3Series = latest.reps.map((r) => ({ rep: r.rep, peakPct: r.peakPct, peakEnv: r.peakEnv }));
-      const k = Math.min(3, Math.floor(latest.reps.length / 2));
-      const startAvg = latest.reps.slice(0, k).reduce((a, r) => a + r.peakEnv, 0) / k;
-      const endAvg = latest.reps.slice(-k).reduce((a, r) => a + r.peakEnv, 0) / k;
-      if (startAvg > 0) {
-        h3DeltaPct = Number((((endAvg - startAvg) / startAvg) * 100).toFixed(1));
-      }
-    }
-
-    return {
-      totalSets: sets.length,
-      h1: { ratio: h1AvgRatio, target: 2.0, passed: validH1.length > 0 || h1AvgRatio > 0 ? h1Passed : null },
-      h2: { loadGroups, passed: h2Passed },
-      h3: {
-        deltaPct: h3DeltaPct,
-        passed: h3DeltaPct !== null ? h3DeltaPct > 3.0 : null,
-        series: h3Series,
-      },
-    };
-  }
-
   exportRawCsv() {
     const header = 'timestamp,raw_adc,rms_envelope,peak_envelope,pct_mvc,wiederholungen,lead_off,uebung,gewicht_kg';
     const rows = this.sessionLog.map(
@@ -408,9 +336,9 @@ export class EmgProcessor {
     return [header, ...rows].join('\n');
   }
 
-  exportKolSummaryCsv() {
+  exportWorkoutsCsv() {
     const header =
-      'datum,uebung,gewicht_kg,wiederholungen,ruhe_mittel_env,aktiv_mittel_env,h1_verhaeltnis,durchschnitt_peak_pct,max_peak_pct,tut_sekunden,notizen';
+      'datum,uebung,gewicht_kg,wiederholungen,ruhe_mittel_env,aktiv_mittel_env,snr_verhaeltnis,durchschnitt_peak_pct,max_peak_pct,tut_sekunden,notizen';
     const rows = this.savedSets.map((s) =>
       [
         s.savedAt,
@@ -419,7 +347,7 @@ export class EmgProcessor {
         s.repCount,
         s.restMeanEnv,
         s.activeMeanEnv,
-        s.h1Ratio,
+        s.snrRatio ?? s.h1Ratio ?? 0,
         s.avgPeakPct,
         s.maxPeakPct,
         (s.totalTutMs / 1000).toFixed(1),

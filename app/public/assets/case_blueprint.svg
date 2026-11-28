@@ -145,7 +145,7 @@
   <!-- ==================== VIEW 3: 3D-DRUCK-SPEZIFIKATIONEN (BOTTOM PANEL) ==================== -->
   <g transform="translate(46, 535)">
     <rect x="0" y="0" width="1108" height="190" rx="10" fill="#131c31" stroke="#334155" stroke-width="1.5"/>
-    <text x="24" y="30" fill="#f8fafc" font-size="15" font-weight="700">3D-DRUCK- &amp; MONTAGE-SPEZIFIKATION (SCHULDRUCKER ODER DRUCKSERVICE)</text>
+    <text x="24" y="30" fill="#f8fafc" font-size="15" font-weight="700">3D-DRUCK- &amp; MONTAGE-SPEZIFIKATION (FDM DRUCK — PETG / PLA+)</text>
     <line x1="24" y1="42" x2="1084" y2="42" stroke="#334155"/>
 
     <!-- Column 1: STL Files -->
