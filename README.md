@@ -1,4 +1,4 @@
-# 💪 EMG Muscle Tracker — Tragbarer ESP32-Muskeltracker (KOL-Projekt)
+# EMG Muscle Tracker — Tragbarer ESP32-Muskeltracker (KOL-Projekt)
 
 Ein selbstgebauter, kompakter **1-Kanal-EMG-Muskeltracker** für das Gym-Training auf Basis eines **Wemos LOLIN32 Lite (ESP32)**, eines **AD8232 Bio-Potenzial-Moduls**, eines **1S LiPo-Akkus** und eines **3D-gedruckten Armband-Gehäuses** — gesteuert über eine drahtlose **Handy-App (PWA mit Web Bluetooth)**.
 
